@@ -130,8 +130,12 @@ func TestTransportError(t *testing.T) {
 	httpClient = &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
 		return nil, failure
 	})}
-	_, err := Get(track.New("Artist", "Album (Deluxe Edition)", "Song (Remastered)"), "key")
+	const key = "private-test-key"
+	_, err := Get(track.New("Artist", "Album (Deluxe Edition)", "Song (Remastered)"), key)
 	if !errors.Is(err, failure) {
 		t.Fatalf("expected wrapped transport error, got %v", err)
+	}
+	if strings.Contains(err.Error(), key) {
+		t.Fatal("transport error exposed the API key")
 	}
 }

@@ -2,6 +2,7 @@ package info
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"net/http"
@@ -41,6 +42,11 @@ func Get(track track.Track, apiKey string) (string, error) {
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
+		// The URL in http.Client errors contains the API key.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			err = urlErr.Err
+		}
 		return "", fmt.Errorf("could not reach Last.fm API: %w", err)
 	}
 	defer resp.Body.Close()
