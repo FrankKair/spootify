@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -19,7 +20,13 @@ type lrclibResponse struct {
 	StatusCode   int    `json:"statusCode"`
 }
 
-const userAgent = "spootify"
+var userAgent = func() string {
+	version := "dev"
+	if build, ok := debug.ReadBuildInfo(); ok && build.Main.Version != "" && build.Main.Version != "(devel)" {
+		version = build.Main.Version
+	}
+	return "spootify/" + version + " (https://github.com/FrankKair/spootify)"
+}()
 
 // Get returns lyrics from lrclib.net for the supplied lookup metadata.
 // No API key required.
