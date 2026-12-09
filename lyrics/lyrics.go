@@ -17,7 +17,6 @@ var httpClient = &http.Client{Timeout: 10 * time.Second}
 type lrclibResponse struct {
 	PlainLyrics  string `json:"plainLyrics"`
 	Instrumental bool   `json:"instrumental"`
-	StatusCode   int    `json:"statusCode"`
 }
 
 var userAgent = func() string {

@@ -22,7 +22,6 @@ type lastFmResponse struct {
 	Album struct {
 		Wiki struct {
 			Summary string `json:"summary"`
-			Content string `json:"content"`
 		} `json:"wiki"`
 	} `json:"album"`
 	Error   int    `json:"error"`
