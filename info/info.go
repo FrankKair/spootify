@@ -51,7 +51,7 @@ func Get(track track.Track, apiKey string) (string, error) {
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("Last.fm API returned status %d", resp.StatusCode)
+		return "", fmt.Errorf("received status %d from Last.fm API", resp.StatusCode)
 	}
 
 	var result lastFmResponse
@@ -60,7 +60,7 @@ func Get(track track.Track, apiKey string) (string, error) {
 	}
 
 	if result.Error != 0 {
-		return "", fmt.Errorf("Last.fm API error: %s", result.Message)
+		return "", fmt.Errorf("error from Last.fm API: %s", result.Message)
 	}
 
 	summary := strings.TrimSpace(html.UnescapeString(htmlTagRe.ReplaceAllString(result.Album.Wiki.Summary, "")))

@@ -60,7 +60,6 @@ func run(args []string, stdout, stderr io.Writer) int {
 		lyricsErr    error
 	)
 
-	// Fetch album info and lyrics in parallel
 	var wg sync.WaitGroup
 
 	if showInfo {

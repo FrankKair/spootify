@@ -5,7 +5,6 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
-	"fmt"
 	"os"
 	"os/exec"
 	"strings"
@@ -48,7 +47,6 @@ type spotifyError struct {
 	cause   error
 }
 
-// Satisfies type error interface { Error() string }
 func (e *spotifyError) Error() string { return e.message }
 func (e *spotifyError) Unwrap() error { return e.cause }
 
@@ -78,7 +76,7 @@ func parse(out []byte) (track.Track, error) {
 		return track.Track{}, &spotifyError{message: "Spotify returned unreadable track information. Try playing another song.", cause: err}
 	}
 	if strings.TrimSpace(result.Artist) == "" || strings.TrimSpace(result.Title) == "" {
-		return track.Track{}, fmt.Errorf("No music track is selected. Play a song in Spotify and try again.")
+		return track.Track{}, errors.New("no music track selected, play a song in Spotify and try again")
 	}
 	return result, nil
 }
