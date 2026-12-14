@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 // JXA serializes metadata as JSON so punctuation and newlines remain unambiguous.

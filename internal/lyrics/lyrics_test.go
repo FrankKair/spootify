@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 func TestGetLrclibURL(t *testing.T) {

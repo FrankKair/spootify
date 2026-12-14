@@ -11,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 var httpClient = &http.Client{Timeout: 10 * time.Second}

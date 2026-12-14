@@ -7,10 +7,10 @@ import (
 	"os"
 	"sync"
 
-	"github.com/FrankKair/spootify/info"
-	"github.com/FrankKair/spootify/lyrics"
-	"github.com/FrankKair/spootify/spotify"
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/info"
+	"github.com/FrankKair/spootify/internal/lyrics"
+	"github.com/FrankKair/spootify/internal/spotify"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 func main() {

@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 func TestGetLastfmURL(t *testing.T) {
