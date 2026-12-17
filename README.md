@@ -38,6 +38,8 @@ spootify -lyrics    # show only lyrics
 spootify -info      # show only album info
 ```
 
+Using both flags is equivalent to running without flags. The command exits with `0` if at least one requested section is available, `1` if Spotify cannot provide a track or no requested section is available, and `2` for invalid arguments.
+
 ## Build from source
 
 ```bash

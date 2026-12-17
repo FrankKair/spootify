@@ -2,6 +2,7 @@ package info
 
 import (
 	"encoding/json"
+	"errors"
 	"fmt"
 	"html"
 	"net/http"
@@ -10,7 +11,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 var httpClient = &http.Client{Timeout: 10 * time.Second}
@@ -21,7 +22,6 @@ type lastFmResponse struct {
 	Album struct {
 		Wiki struct {
 			Summary string `json:"summary"`
-			Content string `json:"content"`
 		} `json:"wiki"`
 	} `json:"album"`
 	Error   int    `json:"error"`
@@ -41,12 +41,17 @@ func Get(track track.Track, apiKey string) (string, error) {
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
+		// The URL in http.Client errors contains the API key.
+		var urlErr *url.Error
+		if errors.As(err, &urlErr) {
+			err = urlErr.Err
+		}
 		return "", fmt.Errorf("could not reach Last.fm API: %w", err)
 	}
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
-		return "", fmt.Errorf("Last.fm API returned status %d", resp.StatusCode)
+		return "", fmt.Errorf("received status %d from Last.fm API", resp.StatusCode)
 	}
 
 	var result lastFmResponse
@@ -55,7 +60,7 @@ func Get(track track.Track, apiKey string) (string, error) {
 	}
 
 	if result.Error != 0 {
-		return "", fmt.Errorf("Last.fm API error: %s", result.Message)
+		return "", fmt.Errorf("error from Last.fm API: %s", result.Message)
 	}
 
 	summary := strings.TrimSpace(html.UnescapeString(htmlTagRe.ReplaceAllString(result.Album.Wiki.Summary, "")))

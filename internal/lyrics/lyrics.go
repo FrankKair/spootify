@@ -5,10 +5,11 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"runtime/debug"
 	"strings"
 	"time"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 var httpClient = &http.Client{Timeout: 10 * time.Second}
@@ -16,10 +17,15 @@ var httpClient = &http.Client{Timeout: 10 * time.Second}
 type lrclibResponse struct {
 	PlainLyrics  string `json:"plainLyrics"`
 	Instrumental bool   `json:"instrumental"`
-	StatusCode   int    `json:"statusCode"`
 }
 
-const userAgent = "spootify"
+var userAgent = func() string {
+	version := "dev"
+	if build, ok := debug.ReadBuildInfo(); ok && build.Main.Version != "" && build.Main.Version != "(devel)" {
+		version = build.Main.Version
+	}
+	return "spootify/" + version + " (https://github.com/FrankKair/spootify)"
+}()
 
 // Get returns lyrics from lrclib.net for the supplied lookup metadata.
 // No API key required.

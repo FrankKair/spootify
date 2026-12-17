@@ -3,36 +3,53 @@ package main
 import (
 	"flag"
 	"fmt"
+	"io"
 	"os"
 	"sync"
 
-	"github.com/FrankKair/spootify/info"
-	"github.com/FrankKair/spootify/lyrics"
-	"github.com/FrankKair/spootify/spotify"
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/info"
+	"github.com/FrankKair/spootify/internal/lyrics"
+	"github.com/FrankKair/spootify/internal/spotify"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 func main() {
-	lyricsOnly := flag.Bool("lyrics", false, "show only lyrics")
-	infoOnly := flag.Bool("info", false, "show only album info")
-	flag.Parse()
+	os.Exit(run(os.Args[1:], os.Stdout, os.Stderr))
+}
+
+func run(args []string, stdout, stderr io.Writer) int {
+	flags := flag.NewFlagSet("spootify", flag.ContinueOnError)
+	flags.SetOutput(stderr)
+	lyricsFlag := flags.Bool("lyrics", false, "show lyrics")
+	infoFlag := flags.Bool("info", false, "show album info")
+	if err := flags.Parse(args); err != nil {
+		if err == flag.ErrHelp {
+			return 0
+		}
+		return 2
+	}
+	if flags.NArg() != 0 {
+		fmt.Fprintf(stderr, "unexpected argument %q\n", flags.Arg(0))
+		flags.Usage()
+		return 2
+	}
 
 	song, err := spotify.Run()
 	if err != nil {
-		fmt.Fprintln(os.Stderr, err)
-		os.Exit(1)
+		fmt.Fprintln(stderr, err)
+		return 1
 	}
 
-	fmt.Printf("%s - %s - %s\n\n", song.Artist, song.Album, song.Title)
+	fmt.Fprintf(stdout, "%s - %s - %s\n\n", song.Artist, song.Album, song.Title)
 
 	lookupTrack := track.New(song.Artist, song.Album, song.Title)
 
 	apiKey := os.Getenv("LASTFM_API_KEY")
-	showInfo := !*lyricsOnly
-	showLyrics := !*infoOnly
+	showInfo := *infoFlag || !*lyricsFlag
+	showLyrics := *lyricsFlag || !*infoFlag
 
 	if showInfo && apiKey == "" {
-		fmt.Fprintln(os.Stderr, "warning: LASTFM_API_KEY not set, skipping album info (get one at https://www.last.fm/api/account/create)")
+		fmt.Fprintln(stderr, "warning: LASTFM_API_KEY not set, skipping album info (get one at https://www.last.fm/api/account/create)")
 		showInfo = false
 	}
 
@@ -43,7 +60,6 @@ func main() {
 		lyricsErr    error
 	)
 
-	// Fetch album info and lyrics in parallel
 	var wg sync.WaitGroup
 
 	if showInfo {
@@ -62,21 +78,26 @@ func main() {
 
 	if showInfo {
 		if albumInfoErr != nil {
-			fmt.Fprintf(os.Stderr, "warning: %v\n\n", albumInfoErr)
+			fmt.Fprintf(stderr, "warning: %v\n\n", albumInfoErr)
 		} else {
-			fmt.Println("* ALBUM INFORMATION:")
-			fmt.Printf("%s\n\n", albumInfo)
+			fmt.Fprintln(stdout, "* ALBUM INFORMATION:")
+			fmt.Fprintf(stdout, "%s\n\n", albumInfo)
 		}
 	}
 
 	if showLyrics {
 		if lyricsErr != nil {
-			fmt.Fprintf(os.Stderr, "warning: %v\n\n", lyricsErr)
+			fmt.Fprintf(stderr, "warning: %v\n\n", lyricsErr)
 		} else {
-			fmt.Println("* LYRICS:")
+			fmt.Fprintln(stdout, "* LYRICS:")
 			for _, verse := range lyricsLines {
-				fmt.Println(verse)
+				fmt.Fprintln(stdout, verse)
 			}
 		}
 	}
+
+	if (showInfo && albumInfoErr == nil) || (showLyrics && lyricsErr == nil) {
+		return 0
+	}
+	return 1
 }

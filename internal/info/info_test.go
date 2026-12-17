@@ -5,11 +5,10 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"reflect"
 	"strings"
 	"testing"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 func TestGetLastfmURL(t *testing.T) {
@@ -113,7 +112,7 @@ func TestResponses(t *testing.T) {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 					t.Fatalf("got error %v, want %q", err, tt.wantErr)
 				}
-			} else if err != nil || !reflect.DeepEqual(got, tt.want) {
+			} else if err != nil || got != tt.want {
 				t.Fatalf("got %#v, %v; want %#v", got, err, tt.want)
 			}
 			if !body.closed {
@@ -130,8 +129,12 @@ func TestTransportError(t *testing.T) {
 	httpClient = &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
 		return nil, failure
 	})}
-	_, err := Get(track.New("Artist", "Album (Deluxe Edition)", "Song (Remastered)"), "key")
+	const key = "private-test-key"
+	_, err := Get(track.New("Artist", "Album (Deluxe Edition)", "Song (Remastered)"), key)
 	if !errors.Is(err, failure) {
 		t.Fatalf("expected wrapped transport error, got %v", err)
+	}
+	if strings.Contains(err.Error(), key) {
+		t.Fatal("transport error exposed the API key")
 	}
 }

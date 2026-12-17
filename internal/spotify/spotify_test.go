@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 func TestParsePreservesMetadata(t *testing.T) {

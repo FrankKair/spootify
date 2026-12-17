@@ -5,11 +5,11 @@ import (
 	"io"
 	"net/http"
 	"net/url"
-	"reflect"
+	"slices"
 	"strings"
 	"testing"
 
-	"github.com/FrankKair/spootify/track"
+	"github.com/FrankKair/spootify/internal/track"
 )
 
 func TestGetLrclibURL(t *testing.T) {
@@ -107,7 +107,7 @@ func TestResponses(t *testing.T) {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
 					t.Fatalf("got error %v, want %q", err, tt.wantErr)
 				}
-			} else if err != nil || !reflect.DeepEqual(got, tt.want) {
+			} else if err != nil || !slices.Equal(got, tt.want) {
 				t.Fatalf("got %#v, %v; want %#v", got, err, tt.want)
 			}
 			if !body.closed {
