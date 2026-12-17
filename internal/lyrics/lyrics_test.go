@@ -51,12 +51,15 @@ func TestGetLrclibURL(t *testing.T) {
 			if err != nil {
 				t.Fatalf("invalid URL: %v", err)
 			}
+
 			if got := u.Query().Get("artist_name"); got != tt.wantArtist {
 				t.Errorf("artist_name = %q, want %q", got, tt.wantArtist)
 			}
+
 			if got := u.Query().Get("album_name"); got != tt.wantAlbum {
 				t.Errorf("album_name = %q, want %q", got, tt.wantAlbum)
 			}
+
 			if got := u.Query().Get("track_name"); got != tt.wantTitle {
 				t.Errorf("track_name = %q, want %q", got, tt.wantTitle)
 			}
@@ -74,11 +77,15 @@ type trackedBody struct {
 	closed bool
 }
 
-func (b *trackedBody) Close() error { b.closed = true; return nil }
+func (b *trackedBody) Close() error {
+	b.closed = true
+	return nil
+}
 
 func TestResponses(t *testing.T) {
 	original := httpClient
 	t.Cleanup(func() { httpClient = original })
+
 	for _, tt := range []struct {
 		name    string
 		status  int
@@ -96,12 +103,15 @@ func TestResponses(t *testing.T) {
 	} {
 		t.Run(tt.name, func(t *testing.T) {
 			body := &trackedBody{Reader: strings.NewReader(tt.body)}
+
 			httpClient = &http.Client{Transport: roundTripFunc(func(r *http.Request) (*http.Response, error) {
 				if r.Header.Get("User-Agent") != userAgent || r.URL.Query().Get("album_name") != "Album" || r.URL.Query().Get("track_name") != "Song" {
 					t.Errorf("unexpected request: %s, headers %v", r.URL, r.Header)
 				}
+
 				return &http.Response{StatusCode: tt.status, Body: body, Header: make(http.Header)}, nil
 			})}
+
 			got, err := Get(track.New("Artist", "Album (Deluxe Edition)", "Song (Remastered)"))
 			if tt.wantErr != "" {
 				if err == nil || !strings.Contains(err.Error(), tt.wantErr) {
@@ -110,6 +120,7 @@ func TestResponses(t *testing.T) {
 			} else if err != nil || !slices.Equal(got, tt.want) {
 				t.Fatalf("got %#v, %v; want %#v", got, err, tt.want)
 			}
+
 			if !body.closed {
 				t.Error("response body was not closed")
 			}
@@ -120,10 +131,12 @@ func TestResponses(t *testing.T) {
 func TestTransportError(t *testing.T) {
 	original := httpClient
 	t.Cleanup(func() { httpClient = original })
+
 	failure := errors.New("connection failed")
 	httpClient = &http.Client{Transport: roundTripFunc(func(*http.Request) (*http.Response, error) {
 		return nil, failure
 	})}
+
 	_, err := Get(track.New("Artist", "Album (Deluxe Edition)", "Song (Remastered)"))
 	if !errors.Is(err, failure) {
 		t.Fatalf("expected wrapped transport error, got %v", err)

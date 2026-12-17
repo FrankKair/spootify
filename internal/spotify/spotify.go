@@ -25,6 +25,7 @@ JSON.stringify({artist: song.artist(), album: song.album(), title: song.name()})
 func Run() (track.Track, error) {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
+
 	return run(ctx, "osascript")
 }
 
@@ -32,13 +33,16 @@ func run(ctx context.Context, executable string) (track.Track, error) {
 	cmd := exec.CommandContext(ctx, executable, "-l", "JavaScript", "-e", tellSpotify)
 	var stderr bytes.Buffer
 	cmd.Stderr = &stderr
+
 	out, err := cmd.Output()
 	if err != nil {
 		if ctx.Err() != nil {
 			err = ctx.Err()
 		}
+
 		return track.Track{}, executionError(err, stderr.String())
 	}
+
 	return parse(out)
 }
 
@@ -53,6 +57,7 @@ func (e *spotifyError) Unwrap() error { return e.cause }
 func executionError(cause error, diagnostic string) error {
 	diagnostic = strings.ToLower(diagnostic)
 	message := "Could not read the current track. Open Spotify and play a song."
+
 	switch {
 	case errors.Is(cause, context.DeadlineExceeded):
 		message = "Spotify took too long to respond. Try again."
@@ -67,6 +72,7 @@ func executionError(cause error, diagnostic string) error {
 	case strings.Contains(diagnostic, "(-1743)"), strings.Contains(diagnostic, "not authorized"), strings.Contains(diagnostic, "permission denied"):
 		message = "Allow your terminal to control Spotify in System Settings > Privacy & Security > Automation."
 	}
+
 	return &spotifyError{message: message, cause: cause}
 }
 
@@ -75,8 +81,10 @@ func parse(out []byte) (track.Track, error) {
 	if err := json.Unmarshal(out, &result); err != nil {
 		return track.Track{}, &spotifyError{message: "Spotify returned unreadable track information. Try playing another song.", cause: err}
 	}
+
 	if strings.TrimSpace(result.Artist) == "" || strings.TrimSpace(result.Title) == "" {
 		return track.Track{}, errors.New("no music track selected, play a song in Spotify and try again")
 	}
+
 	return result, nil
 }

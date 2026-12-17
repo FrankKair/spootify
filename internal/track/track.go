@@ -24,27 +24,34 @@ func clean(title string) string {
 	for {
 		start := -1
 		label := ""
+
 		for _, delimiter := range []string{" - ", " (", " ["} {
 			idx := strings.LastIndex(title, delimiter)
 			if idx <= start {
 				continue
 			}
+
 			candidate := title[idx+len(delimiter):]
 			if delimiter == " (" || delimiter == " [" {
 				closer := ")"
 				if delimiter == " [" {
 					closer = "]"
 				}
+
 				if !strings.HasSuffix(candidate, closer) {
 					continue
 				}
+
 				candidate = strings.TrimSuffix(candidate, closer)
 			}
+
 			start, label = idx, candidate
 		}
+
 		if start <= 0 || !editionSuffix.MatchString(strings.TrimSpace(label)) {
 			return title
 		}
+
 		title = strings.TrimSpace(title[:start])
 	}
 }

@@ -18,10 +18,12 @@ func TestParsePreservesMetadata(t *testing.T) {
 		Album:  "Album \"Deluxe\" (Remastered)",
 		Title:  "İstanbul\\Tokyo\n雪",
 	}
+
 	out, err := json.Marshal(want)
 	if err != nil {
 		t.Fatal(err)
 	}
+
 	got, err := parse(append(out, '\n'))
 	if err != nil || got != want {
 		t.Fatalf("parse() = %#v, %v; want %#v", got, err, want)
@@ -51,16 +53,19 @@ func TestParseAllowsMissingAlbum(t *testing.T) {
 
 func commandFixture(t *testing.T, script string) string {
 	t.Helper()
+
 	path := filepath.Join(t.TempDir(), "osascript")
 	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+script+"\n"), 0o700); err != nil {
 		t.Fatal(err)
 	}
+
 	return path
 }
 
 func TestRunSeparatesStderr(t *testing.T) {
 	executable := commandFixture(t, `printf '%s\n' '{"artist":"Artist","album":"Album (Deluxe)","title":"Song"}'
 printf '%s\n' 'diagnostic message' >&2`)
+
 	got, err := run(context.Background(), executable)
 	if err != nil || got.Album != "Album (Deluxe)" {
 		t.Fatalf("run() = %#v, %v", got, err)
@@ -68,6 +73,7 @@ printf '%s\n' 'diagnostic message' >&2`)
 }
 
 func TestRunFriendlyErrors(t *testing.T) {
+
 	for _, tt := range []struct {
 		name       string
 		diagnostic string
@@ -86,6 +92,7 @@ func TestRunFriendlyErrors(t *testing.T) {
 			if err := os.WriteFile(diagnosticPath, []byte(tt.diagnostic), 0o600); err != nil {
 				t.Fatal(err)
 			}
+
 			executable := commandFixture(t, "cat '"+diagnosticPath+"' >&2\nexit 1")
 			_, err := run(context.Background(), executable)
 			if err == nil || err.Error() != tt.want || errors.Unwrap(err) == nil {
@@ -106,6 +113,7 @@ func TestRunTimeout(t *testing.T) {
 	executable := commandFixture(t, "exec sleep 5")
 	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
 	defer cancel()
+
 	_, err := run(ctx, executable)
 	if !errors.Is(err, context.DeadlineExceeded) || err.Error() != "Spotify took too long to respond. Try again." {
 		t.Fatalf("expected timeout, got %v", err)

@@ -24,6 +24,7 @@ var userAgent = func() string {
 	if build, ok := debug.ReadBuildInfo(); ok && build.Main.Version != "" && build.Main.Version != "(devel)" {
 		version = build.Main.Version
 	}
+
 	return "spootify/" + version + " (https://github.com/FrankKair/spootify)"
 }()
 
@@ -34,12 +35,14 @@ func Get(track track.Track) ([]string, error) {
 	if err != nil {
 		return nil, fmt.Errorf("could not build lrclib request: %w", err)
 	}
+
 	req.Header.Set("User-Agent", userAgent)
 
 	resp, err := httpClient.Do(req)
 	if err != nil {
 		return nil, fmt.Errorf("could not reach lrclib.net: %w", err)
 	}
+
 	defer resp.Body.Close()
 
 	if resp.StatusCode == http.StatusNotFound {
@@ -71,5 +74,6 @@ func getLrclibURL(track track.Track) string {
 	v.Set("artist_name", track.Artist)
 	v.Set("track_name", track.Title)
 	v.Set("album_name", track.Album)
+
 	return "https://lrclib.net/api/get?" + v.Encode()
 }

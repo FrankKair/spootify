@@ -37,6 +37,7 @@ func Get(track track.Track, apiKey string) (string, error) {
 	if err != nil {
 		return "", fmt.Errorf("could not build Last.fm request: %w", err)
 	}
+
 	req.Header.Set("User-Agent", userAgent)
 
 	resp, err := httpClient.Do(req)
@@ -46,8 +47,10 @@ func Get(track track.Track, apiKey string) (string, error) {
 		if errors.As(err, &urlErr) {
 			err = urlErr.Err
 		}
+
 		return "", fmt.Errorf("could not reach Last.fm API: %w", err)
 	}
+
 	defer resp.Body.Close()
 
 	if resp.StatusCode != http.StatusOK {
@@ -78,5 +81,6 @@ func getLastfmURL(track track.Track, apiKey string) string {
 	v.Set("artist", track.Artist)
 	v.Set("album", track.Album)
 	v.Set("format", "json")
+
 	return "https://ws.audioscrobbler.com/2.0/?" + v.Encode()
 }

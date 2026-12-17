@@ -49,9 +49,11 @@ func TestNew(t *testing.T) {
 	if tr.Artist != "Led Zeppelin" {
 		t.Errorf("Artist = %q, want %q", tr.Artist, "Led Zeppelin")
 	}
+
 	if tr.Album != "Led Zeppelin II" {
 		t.Errorf("Album = %q, want %q", tr.Album, "Led Zeppelin II")
 	}
+
 	if tr.Title != "Whole Lotta Love" {
 		t.Errorf("Title = %q, want %q", tr.Title, "Whole Lotta Love")
 	}

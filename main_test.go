@@ -16,6 +16,7 @@ type fakeProviders struct {
 
 func (p fakeProviders) RoundTrip(req *http.Request) (*http.Response, error) {
 	var body string
+
 	switch {
 	case req.URL.Host == "ws.audioscrobbler.com" && p.info:
 		body = `{"album":{"wiki":{"summary":"Album summary"}}}`
@@ -24,6 +25,7 @@ func (p fakeProviders) RoundTrip(req *http.Request) (*http.Response, error) {
 	default:
 		return nil, errors.New("offline")
 	}
+
 	return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(body))}, nil
 }
 
@@ -35,11 +37,14 @@ echo '{"artist":"Artist","album":"Album","title":"Song"}'
 	if err := os.WriteFile(filepath.Join(dir, "osascript"), []byte(script), 0700); err != nil {
 		t.Fatal(err)
 	}
+
 	t.Setenv("PATH", dir)
+
 	original := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = original })
 
 	both := fakeProviders{info: true, lyrics: true}
+
 	for _, tt := range []struct {
 		name, args, key      string
 		available            fakeProviders
@@ -63,10 +68,13 @@ echo '{"artist":"Artist","album":"Album","title":"Song"}'
 		t.Run(tt.name, func(t *testing.T) {
 			t.Setenv("LASTFM_API_KEY", tt.key)
 			http.DefaultTransport = tt.available
+
 			var out, diagnostics strings.Builder
 			code := run(strings.Fields(tt.args), &out, &diagnostics)
-			if code != tt.wantCode || strings.Contains(out.String(), "Album summary") != tt.wantInfo ||
-				strings.Contains(out.String(), "First verse") != tt.wantLyrics {
+
+			gotInfo := strings.Contains(out.String(), "Album summary")
+			gotLyrics := strings.Contains(out.String(), "First verse")
+			if code != tt.wantCode || gotInfo != tt.wantInfo || gotLyrics != tt.wantLyrics {
 				t.Fatalf("exit %d, stdout %q, stderr %q", code, out.String(), diagnostics.String())
 			}
 		})
@@ -76,12 +84,14 @@ echo '{"artist":"Artist","album":"Album","title":"Song"}'
 func TestRunSpotifyUnavailable(t *testing.T) {
 	t.Setenv("PATH", t.TempDir())
 	t.Setenv("LASTFM_API_KEY", "key")
+
 	original := http.DefaultTransport
 	t.Cleanup(func() { http.DefaultTransport = original })
 	http.DefaultTransport = unexpectedRequest{t}
 
 	var out, diagnostics strings.Builder
 	code := run(nil, &out, &diagnostics)
+
 	if code != 1 || out.Len() != 0 || !strings.Contains(diagnostics.String(), "osascript") {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, out.String(), diagnostics.String())
 	}
@@ -91,5 +101,6 @@ type unexpectedRequest struct{ t *testing.T }
 
 func (u unexpectedRequest) RoundTrip(req *http.Request) (*http.Response, error) {
 	u.t.Errorf("unexpected request to %s", req.URL.Host)
+
 	return nil, errors.New("unexpected request")
 }
